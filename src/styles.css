@@ -59,7 +59,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-
 .file-type { display: inline-grid; place-items: center; width: 17px; height: 17px; flex: 0 0 17px; border-radius: 3px; color: #e9c87a; background: #343022; font: 500 8px 'DM Mono', monospace; }
 .type-1 { color: #87bcfa; background: #222e3a; }
 .type-2 { color: #f0a77d; background: #382a23; font-size: 13px; }
-.unsaved-dot, .tab-unsaved { width: 6px; height: 6px; border-radius: 50%; background: #d6dfd6; margin-left: auto; }
 .new-file { height: 30px; display: flex; align-items: center; gap: 6px; margin-left: 28px; background: transparent; border: 0; color: #737e74; font-size: 10px; }
 .new-file:hover { color: var(--lime); }
 .sidebar-bottom { margin-top: auto; min-height: 62px; border-top: 1px solid var(--line); padding: 9px 12px; display: flex; flex-direction: column; justify-content: space-around; }
@@ -69,7 +68,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-
 .editor-tabs { height: 37px; flex: 0 0 37px; border-bottom: 1px solid var(--line); display: flex; align-items: stretch; justify-content: space-between; background: #151916; }
 .file-tab { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--lime); background: #1b1f1d; padding: 0 13px; color: #d4ddd5; font-size: 11px; }
 .file-tab .file-type { width: 15px; height: 15px; flex-basis: 15px; }
-.tab-unsaved { width: 6px; height: 6px; margin-left: 8px; }
+.editor-language-control { display: flex; align-items: center; gap: 7px; margin-left: auto; padding: 0 8px; color: #89948b; font: 9px 'DM Mono', monospace; }
+.editor-language-control select { height: 23px; border: 1px solid #465049; border-radius: 4px; background: #29312b; color: #dce5dc; font: 10px 'DM Mono', monospace; padding: 0 7px; cursor: pointer; color-scheme: dark; }
+.editor-language-control select:hover { border-color: #718755; background: #313a33; }
+.editor-language-control select:focus-visible { outline: 2px solid var(--lime); outline-offset: 1px; }
+.run-button { display: flex; align-items: center; gap: 5px; align-self: center; height: 23px; margin-left: 8px; border: 0; border-radius: 4px; background: var(--lime); color: #172014; padding: 0 9px; font: 700 9px 'DM Mono', monospace; }
+.run-button:hover { background: #d8f89e; }
+.run-button:disabled { cursor: wait; opacity: .7; }
 .tab-more { align-self: center; margin-right: 8px; }
 .breadcrumb { height: 31px; flex: 0 0 31px; display: flex; align-items: center; gap: 6px; padding: 0 17px; color: #778078; font-size: 10px; }
 .breadcrumb-symbol { color: #bcc6bd; }
@@ -150,6 +155,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-
 .bottom-bar button { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; }
 .rotate-up { transform: rotate(180deg); }
 .bottom-spacer { flex: 1; }
+.output-panel { height: 180px; flex: 0 0 180px; display: flex; flex-direction: column; border-top: 1px solid #3b443d; background: #111512; color: #dce5dc; }
+.output-heading { height: 34px; flex: 0 0 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid #2c332d; font: 10px 'DM Mono', monospace; }
+.output-heading button { display: grid; place-items: center; border: 0; background: transparent; color: #89948b; }
+.output-panel pre { flex: 1; overflow: auto; margin: 0; padding: 12px; white-space: pre-wrap; word-break: break-word; color: #c7d1c7; font: 11px/1.5 'DM Mono', monospace; }
 .powered-label { color: #879389; }
 .toast { position: fixed; right: 22px; bottom: 43px; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #526346; border-radius: 5px; background: #202a20; box-shadow: 0 8px 30px #0008; color: #dce8d3; font-size: 11px; animation: toast-in .18s ease-out; }
 .toast > svg { color: var(--lime); }
@@ -180,6 +189,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-
   .editor-column { grid-column: 2; }
   .editor-status { gap: 8px; padding: 0 7px; font-size: 8px; }
   .editor-status > span:nth-last-child(2), .editor-status > span:nth-last-child(3) { display: none; }
+  .editor-language-control label { display: none; }
+  .editor-language-control { gap: 0; padding: 0 4px; }
+  .editor-language-control select { max-width: 92px; padding: 0 4px; font-size: 9px; }
   .breadcrumb { padding: 0 10px; }
   .bottom-bar { gap: 9px; padding: 0 7px; font-size: 8px; }
   .bottom-bar > span:nth-child(2), .bottom-bar > button { display: none; }

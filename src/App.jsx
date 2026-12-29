@@ -7,22 +7,33 @@ import {
   Sparkles, Terminal, WandSparkles, X,
 } from 'lucide-react';
 
-const starterCode = `function findDuplicates(numbers) {
-  const duplicates = [];
-
-  for (let i = 0; i < numbers.length; i++) {
-    for (let j = 0; j < numbers.length; j++) {
-      if (numbers[i] === numbers[j] && i !== j) {
-        duplicates.push(numbers[i]);
-      }
-    }
-  }
-
-  return duplicates;
+const starterCodeByLanguage = {
+  javascript: `function findDuplicates(numbers) {
+  // Write your code here
+  return [];
 }
 
-const values = [4, 2, 7, 2, 9, 4];
-console.log(findDuplicates(values));`;
+console.log(findDuplicates([4, 2, 7, 2, 9, 4]));`,
+  python: `def find_duplicates(numbers):
+    # Write your code here
+    return []
+
+print(find_duplicates([4, 2, 7, 2, 9, 4]))`,
+  cpp: `#include <iostream>
+#include <vector>
+
+std::vector<int> findDuplicates(const std::vector<int>& numbers) {
+  // Write your code here
+  return {};
+}
+
+int main() {
+  std::vector<int> values;
+  const auto result = findDuplicates(values);
+  std::cout << result.size();
+  return 0;
+}`,
+};
 
 const sampleFiles = [
   { name: 'duplicateFinder.js', type: 'javascript' },
@@ -30,9 +41,29 @@ const sampleFiles = [
   { name: 'apiRoutes.js', type: 'javascript' },
 ];
 
-const localAnalysis = (code) => {
-  const nestedLoops = (code.match(/for\s*\([^)]*\)[^{]*\{[\s\S]{0,600}?for\s*\(/g) || []).length;
-  const loops = (code.match(/\b(for|while)\s*\(/g) || []).length;
+const countLoops = (code, language) => {
+  if (language === 'python') {
+    return (code.match(/^\s*(?:for\b.*\bin\b|while\b.*:)/gm) || []).length;
+  }
+  return (code.match(/\b(for|while)\s*\(/g) || []).length;
+};
+
+const hasNestedLoops = (code, language) => {
+  if (language === 'python') {
+    const loopLines = [...code.matchAll(/^(\s*)(?:for\b.*\bin\b|while\b.*:)/gm)];
+    return loopLines.some((match, index) =>
+      loopLines.slice(index + 1).some((nextMatch) =>
+        nextMatch[1].length > match[1].length,
+      ),
+    );
+  }
+  return /for\s*\([^)]*\)[^{]*\{[\s\S]{0,600}?\b(for|while)\s*\(/.test(code)
+    || /while\s*\([^)]*\)[^{]*\{[\s\S]{0,600}?\b(for|while)\s*\(/.test(code);
+};
+
+const localAnalysis = (code, language = 'javascript') => {
+  const nestedLoops = hasNestedLoops(code, language) ? 1 : 0;
+  const loops = countLoops(code, language);
   const issues = [];
   if (nestedLoops) issues.push({ severity: 'high', title: 'Nested iteration detected', detail: 'This loop runs once for every item in the outer loop. Runtime can grow quadratically as the input expands.', line: Math.max(1, code.slice(0, code.search(/for\s*\(/)).split('\n').length) });
   if (/console\.log\s*\(/.test(code)) issues.push({ severity: 'low', title: 'Console output in source', detail: 'Remove or replace this output before shipping production code.', line: code.slice(0, code.search(/console\.log\s*\(/)).split('\n').length + 1 });
@@ -52,12 +83,15 @@ const localAnalysis = (code) => {
 };
 
 function App() {
-  const [code, setCode] = useState(starterCode);
+  const [code, setCode] = useState(starterCodeByLanguage.javascript);
   const [language, setLanguage] = useState('javascript');
-  const [analysis, setAnalysis] = useState(() => localAnalysis(starterCode));
+  const [analysis, setAnalysis] = useState(() => localAnalysis(starterCodeByLanguage.javascript));
   const [activeTab, setActiveTab] = useState('Issues');
   const [activeSuggestion, setActiveSuggestion] = useState(0);
   const [running, setRunning] = useState(false);
+  const [executing, setExecuting] = useState(false);
+  const [output, setOutput] = useState('');
+  const [outputOpen, setOutputOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const [mobilePanel, setMobilePanel] = useState(false);
   const [activeFile, setActiveFile] = useState(sampleFiles[0].name);
@@ -71,7 +105,7 @@ function App() {
   const analyze = async () => {
     setRunning(true);
     try {
-      const response = await fetch('/api/analyze', {
+      const response = await fetch('http://localhost:800/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code, language }),
@@ -80,7 +114,7 @@ function App() {
       setAnalysis(await response.json());
       setNotice('Analysis complete');
     } catch {
-      setAnalysis(localAnalysis(code));
+      setAnalysis(localAnalysis(code, language));
       setNotice('Local analysis complete');
     } finally {
       setRunning(false);
@@ -102,6 +136,32 @@ function App() {
     anchor.download = activeFile;
     anchor.click();
     URL.revokeObjectURL(url);
+  };
+
+  const changeLanguage = (newLanguage) => {
+    setLanguage(newLanguage);
+    setCode(starterCodeByLanguage[newLanguage]);
+  };
+
+  const runCode = async () => {
+    setExecuting(true);
+    setOutputOpen(true);
+    setOutput('Running...');
+    try {
+      const response = await fetch('http://localhost:800/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, language }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Run failed');
+      const text = `${result.stdout || ''}${result.stderr || ''}`.trim();
+      setOutput(text || `Process exited with code ${result.exitCode}. No output.`);
+    } catch (error) {
+      setOutput(`Error: ${error.message}`);
+    } finally {
+      setExecuting(false);
+    }
   };
 
   return (
@@ -132,9 +192,8 @@ function App() {
           <button className="project-toggle"><ChevronDown size={14} /><span>UNTITLED-PROJECT</span></button>
           <div className="file-list">
             {sampleFiles.map((file, index) => (
-              <button key={file.name} className={`file-row ${activeFile === file.name ? 'active' : ''}`} onClick={() => { setActiveFile(file.name); if (index === 0) setCode(starterCode); else setCode(`// ${file.name}\n\nfunction ${index === 1 ? 'mergeSort' : 'createRoutes'}() {\n  // Start building here\n}\n`); }}>
+              <button key={file.name} className={`file-row ${activeFile === file.name ? 'active' : ''}`} onClick={() => { setActiveFile(file.name); setLanguage('javascript'); if (index === 0) setCode(starterCodeByLanguage.javascript); else setCode(`// ${file.name}\n\nfunction ${index === 1 ? 'mergeSort' : 'createRoutes'}() {\n  // Start building here\n}\n`); }}>
                 <span className={`file-type type-${index}`}>{index === 2 ? '◇' : 'JS'}</span>{file.name}
-                {activeFile === file.name && <span className="unsaved-dot" />}
               </button>
             ))}
             <button className="new-file" onClick={() => setNotice('New file creation is coming soon')}><Plus size={13} /> New file</button>
@@ -143,7 +202,7 @@ function App() {
         </aside>
 
         <section className="editor-column">
-          <div className="editor-tabs"><div className="file-tab"><span className="file-type">JS</span>{activeFile}<span className="tab-unsaved" /></div><button className="icon-quiet tab-more" aria-label="More editor actions"><span>···</span></button></div>
+          <div className="editor-tabs"><div className="file-tab"><span className="file-type">JS</span>{activeFile}</div><div className="editor-language-control"><label htmlFor="editor-language">Language</label><select id="editor-language" value={language} onChange={(event) => changeLanguage(event.target.value)} aria-label="Editor language"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="cpp">C++</option></select></div><button className="run-button" onClick={runCode} disabled={executing}><Play size={13} />{executing ? 'Running...' : 'Run'}</button><button className="icon-quiet tab-more" aria-label="More editor actions"><span>···</span></button></div>
           <div className="breadcrumb"><span>src</span><ChevronRight size={12} /><span>{activeFile}</span><ChevronRight size={12} /><span className="breadcrumb-symbol">findDuplicates</span></div>
           <div className="editor-wrap">
             <Editor
@@ -170,7 +229,7 @@ function App() {
               }}
             />
           </div>
-          <div className="editor-status"><span><GitBranch size={12} /> main*</span><span><CircleCheck size={12} /> {analysis.issues.filter((issue) => issue.severity === 'high').length ? '1 problem' : 'Ready'}</span><span className="status-spacer" /><button onClick={() => setLanguage(language === 'javascript' ? 'typescript' : 'javascript')}>{language === 'javascript' ? 'JavaScript' : 'TypeScript'} <ChevronDown size={12} /></button><span>UTF-8</span><span>LF</span><span>Ln {code.split('\n').length}, Col 1</span></div>
+          <div className="editor-status"><span><GitBranch size={12} /> main*</span><span><CircleCheck size={12} /> {analysis.issues.filter((issue) => issue.severity === 'high').length ? '1 problem' : 'Ready'}</span><span className="status-spacer" /><span>UTF-8</span><span>LF</span><span>Ln {code.split('\n').length}, Col 1</span></div>
         </section>
 
         <aside className={`insight-panel ${mobilePanel ? 'mobile-open' : ''}`}>
@@ -215,7 +274,8 @@ function App() {
           <div className="ai-note"><span className="ai-note-icon"><Bot size={16} /></span><span><strong>AI pair programmer</strong><small>Suggestions are local examples. Connect an AI provider to enable generated advice.</small></span><ChevronDown size={14} /></div>
         </aside>
       </div>
-      <footer className="bottom-bar"><span><Terminal size={13} /> Problems <b>{analysis.issues.filter((item) => item.severity !== 'good').length}</b></span><span><Clock3 size={13} /> Last analysis 12s ago</span><button onClick={() => setNotice('Output panel is ready for your next run')}><ChevronUpIcon /> Output</button><span className="bottom-spacer" /><span className="powered-label"><span /> All systems operational</span></footer>
+      {outputOpen && <section className="output-panel"><div className="output-heading"><strong>Output</strong><button onClick={() => setOutputOpen(false)} aria-label="Close output"><X size={14} /></button></div><pre>{output || 'Run code to see output.'}</pre></section>}
+      <footer className="bottom-bar"><span><Terminal size={13} /> Problems <b>{analysis.issues.filter((item) => item.severity !== 'good').length}</b></span><span><Clock3 size={13} /> Last analysis 12s ago</span><button onClick={() => setOutputOpen(!outputOpen)}><ChevronUpIcon /> Output</button><span className="bottom-spacer" /><span className="powered-label"><span /> All systems operational</span></footer>
       {notice && <div className="toast"><Check size={14} />{notice}<button onClick={() => setNotice('')} aria-label="Dismiss notification"><X size={13} /></button></div>}
     </main>
   );
