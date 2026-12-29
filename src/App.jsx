@@ -105,7 +105,7 @@ function App() {
   const analyze = async () => {
     setRunning(true);
     try {
-      const response = await fetch('http://localhost:800/api/analyze', {
+      const response = await fetch('https://code-editor-backend-black.vercel.app/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code, language }),
@@ -146,14 +146,20 @@ function App() {
   const runCode = async () => {
     setExecuting(true);
     setOutputOpen(true);
-    setOutput('Running...');
+    setOutput('Running...'); 
     try {
-      const response = await fetch('http://localhost:800/api/run', {
+      const response = await fetch('https://code-editor-backend-black.vercel.app/api/run', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code, language }),
       });
-      const result = await response.json();
+      const responseText = await response.text();
+      let result;
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        throw new Error(`Run API returned a non-JSON response (HTTP ${response.status}). Check that the backend is running on port 5000.`);
+      }
       if (!response.ok) throw new Error(result.error || 'Run failed');
       const text = `${result.stdout || ''}${result.stderr || ''}`.trim();
       setOutput(text || `Process exited with code ${result.exitCode}. No output.`);
