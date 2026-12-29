@@ -173,7 +173,14 @@ function App() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#home" aria-label="Patchwork home"><span className="brand-mark"><span /></span><span>patchwork<span className="brand-dot">.</span></span></a>
+        <a className="brand" href="#home" aria-label="Ravi's Code Editor home">
+          <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" rx="8" />
+            <path d="M10.5 11.5 6.8 16l3.7 4.5M21.5 11.5 25.2 16l-3.7 4.5" />
+            <path d="M18.2 9.8 13.8 22" />
+          </svg>
+          <span className="brand-wordmark"><strong>Ravi's</strong><small>Code Editor</small></span>
+        </a>
         <div className="topbar-project"><span className="crumb-muted">workspace</span><ChevronRight size={14} /><strong>untitled-project</strong><span className="saved-indicator"><span /> Saved</span></div>
         <div className="topbar-actions">
           <button className="icon-button mobile-menu" aria-label="Toggle analysis panel" onClick={() => setMobilePanel(!mobilePanel)}><Menu size={17} /></button>

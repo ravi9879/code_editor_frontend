@@ -23,10 +23,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 .app-shell { width: 100%; height: 100vh; min-height: 560px; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
 .topbar { height: 56px; flex: 0 0 56px; display: flex; align-items: center; border-bottom: 1px solid var(--line); padding: 0 20px; gap: 38px; background: #141815; }
-.brand { display: flex; align-items: center; gap: 9px; color: var(--text); text-decoration: none; font: 700 17px 'Space Grotesk', sans-serif; letter-spacing: 0; }
-.brand-dot { color: var(--lime); }
-.brand-mark { width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid #697e55; border-radius: 6px; transform: rotate(-8deg); background: #262f20; }
-.brand-mark span { width: 8px; height: 8px; border-radius: 2px; background: var(--lime); }
+.brand { display: flex; align-items: center; gap: 9px; color: var(--text); text-decoration: none; }
+.brand-mark { width: 27px; height: 27px; flex: 0 0 27px; overflow: visible; }
+.brand-mark rect { fill: #262f20; stroke: #697e55; stroke-width: 1; }
+.brand-mark path { fill: none; stroke: var(--lime); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.brand-wordmark { display: flex; flex-direction: column; justify-content: center; line-height: 1; }
+.brand-wordmark strong { font: 700 14px 'Space Grotesk', sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+.brand-wordmark small { margin-top: 3px; color: #9aa49c; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: .18em; text-transform: uppercase; }
 .topbar-project { height: 100%; display: flex; align-items: center; gap: 9px; color: #606b63; font-size: 12px; }
 .topbar-project strong { color: #c3cbc4; font-weight: 500; }
 .saved-indicator { margin-left: 9px; padding-left: 15px; border-left: 1px solid var(--line); display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
@@ -178,8 +181,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-
 }
 @media (max-width: 560px) {
   .topbar { height: 51px; flex-basis: 51px; padding: 0 12px; gap: 14px; }
-  .brand { font-size: 15px; }
-  .brand-mark { width: 18px; height: 18px; }
+  .brand-mark { width: 24px; height: 24px; flex-basis: 24px; }
+  .brand-wordmark strong { font-size: 12px; }
+  .brand-wordmark small { font-size: 7px; letter-spacing: .12em; }
   .topbar-project { gap: 5px; font-size: 10px; }
   .crumb-muted, .topbar-project > svg, .saved-indicator, .topbar-actions > .icon-button:not(.mobile-menu), .top-divider { display: none; }
   .share-button { padding: 6px 8px; font-size: 10px; }
